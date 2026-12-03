@@ -9,12 +9,11 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 import rank
-import torneio
+import torneiodeEquipes as torneio
 import users
 
 PAGINA_TESTE = Path(__file__).with_name("teste.html").read_text(encoding="utf-8")
-PAGINA_ACOMPANHAR = Path(__file__).with_name("acompanharTorneios.html").read_text(encoding="utf-8")
-PAGINA_TESTE_TORNEIO = Path(__file__).with_name("testeTorneio.html").read_text(encoding="utf-8")
+ARQUIVO_TORNEIOS = Path(__file__).with_name("verTorneiosdeEquipe.html")
 
 
 @asynccontextmanager
@@ -22,13 +21,14 @@ async def lifespan(app: FastAPI):
     for tentativa in range(5):
         try:
             await users.init_db()
-            await torneio.init_torneio()
+            await torneio.iniciar()
             break
         except Exception:
             if tentativa == 4:
                 raise
             await asyncio.sleep(3)
     yield
+    await torneio.parar()
     await users.close_db()
 
 
@@ -64,6 +64,11 @@ app.add_middleware(TempoResposta)
 app.include_router(torneio.router)
 
 
+@app.get("/ver-torneios", response_class=HTMLResponse)
+async def pagina_torneios():
+    return ARQUIVO_TORNEIOS.read_text(encoding="utf-8")
+
+
 class CriarUsuario(BaseModel):
     nick: str = Field(min_length=1, max_length=32)
 
@@ -88,16 +93,6 @@ async def health():
 @app.get("/teste", response_class=HTMLResponse)
 async def pagina_teste():
     return PAGINA_TESTE
-
-
-@app.get("/teste-torneio", response_class=HTMLResponse)
-async def pagina_teste_torneio():
-    return PAGINA_TESTE_TORNEIO
-
-
-@app.get("/acompanhar", response_class=HTMLResponse)
-async def pagina_acompanhar():
-    return PAGINA_ACOMPANHAR
 
 
 @app.post("/usuarios/criar")
