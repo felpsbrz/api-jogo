@@ -14,6 +14,7 @@ import users
 
 PAGINA_TESTE = Path(__file__).with_name("teste.html").read_text(encoding="utf-8")
 ARQUIVO_TORNEIOS = Path(__file__).with_name("verTorneiosdeEquipe.html")
+ARQUIVO_TESTE_TORNEIOS = Path(__file__).with_name("testeTorneiosEquipe.html")
 
 
 @asynccontextmanager
@@ -67,6 +68,11 @@ app.include_router(torneio.router)
 @app.get("/ver-torneios", response_class=HTMLResponse)
 async def pagina_torneios():
     return ARQUIVO_TORNEIOS.read_text(encoding="utf-8")
+
+
+@app.get("/teste-torneios", response_class=HTMLResponse)
+async def pagina_teste_torneios():
+    return ARQUIVO_TESTE_TORNEIOS.read_text(encoding="utf-8")
 
 
 class CriarUsuario(BaseModel):
