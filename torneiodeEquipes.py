@@ -523,12 +523,13 @@ async def _iniciar_torneio(conn, tid):
     t = await _q1(conn, "SELECT * FROM teq_torneios WHERE id = %s", (tid,))
     rows = await _q(
         conn,
-        "SELECT e.id FROM teq_equipes e WHERE e.torneio_id = %s AND (SELECT count(*) FROM teq_membros m WHERE m.equipe_id = e.id) = %s ORDER BY e.id",
-        (tid, t["modalidade"]),
+        "SELECT e.id FROM teq_equipes e WHERE e.torneio_id = %s AND EXISTS (SELECT 1 FROM teq_membros m WHERE m.equipe_id = e.id) "
+        "ORDER BY (SELECT count(*) FROM teq_membros m WHERE m.equipe_id = e.id) DESC, e.id",
+        (tid,),
     )
     completas = [r["id"] for r in rows]
     if len(completas) < MIN_EQUIPES:
-        await _cancelar(conn, t, f"Menos de {MIN_EQUIPES} equipes completas.")
+        await _cancelar(conn, t, f"Menos de {MIN_EQUIPES} equipes inscritas.")
         return
     escolhidas = completas[:MIN_EQUIPES]
     await _reembolsar_inscricoes(conn, tid, escolhidas)
