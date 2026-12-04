@@ -2,236 +2,405 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Torneios de Equipe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torneios de Equipe — Teste</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0f1320;color:#e6e9f2}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;background:#171c2e;border-bottom:1px solid #2a3150;position:sticky;top:0;z-index:2}
-header h1{font-size:18px;margin:0 16px 0 0;color:#ffcc4d}
-input,select,button{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid #2f3758;background:#0f1320;color:#e6e9f2}
-button{background:#3a5bff;border-color:#3a5bff;cursor:pointer;font-weight:600}
-button.sec{background:#232a45;border-color:#2f3758}
-button.ok{background:#1f9d55;border-color:#1f9d55}
-button.bad{background:#c53030;border-color:#c53030}
-button:disabled{opacity:.5;cursor:not-allowed}
-main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px}
-@media(max-width:860px){main{grid-template-columns:1fr}}
-.card{background:#171c2e;border:1px solid #2a3150;border-radius:10px;padding:14px;margin-bottom:16px}
-.card h2{font-size:15px;margin:0 0 10px;color:#9fb0ff;text-transform:uppercase;letter-spacing:.05em}
-.t{padding:10px;border-radius:8px;border:1px solid #2a3150;margin-bottom:8px;cursor:pointer}
-.t:hover,.t.sel{border-color:#3a5bff;background:#1d2440}
-.t b{display:block}
-.muted{color:#8a93b5;font-size:13px}
-.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:#2a3150}
-.INSCRICOES{background:#1f6f43}.GRUPOS,.SEMI,.FINAL{background:#8a5a00}.FINALIZADO{background:#33406b}.CANCELADO{background:#7a2020}
-.PENDENTE{background:#2a3150}.PREPARACAO{background:#8a5a00}.EM_ANDAMENTO{background:#1f6f43}.FINALIZADA{background:#33406b}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:6px 8px;border-bottom:1px solid #2a3150;text-align:left}
-th{color:#8a93b5;font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:860px){.grid2{grid-template-columns:1fr}}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button{background:#232a45;border-color:#2f3758}
-.tabs button.on{background:#3a5bff;border-color:#3a5bff}
-#toast{position:fixed;right:16px;bottom:16px;max-width:360px;padding:12px 14px;border-radius:8px;background:#232a45;border:1px solid #3a5bff;display:none;z-index:9}
-#toast.err{border-color:#c53030}
-.big{font-size:28px;font-weight:800;color:#ffcc4d}
-.code{font-family:monospace;font-size:20px;letter-spacing:.2em;color:#ffcc4d}
-.vs{display:flex;justify-content:space-around;align-items:center;text-align:center;margin:12px 0}
-.vs .n{font-size:22px;font-weight:800}
-.hidden{display:none}
-pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#b9c2e6;margin:0}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body { background: #0d1117; color: #e6edf3; min-height: 100vh; padding: 20px; }
+h1 { text-align: center; margin-bottom: 4px; }
+.sub { text-align: center; color: #8b949e; font-size: 13px; margin-bottom: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; max-width: 1200px; margin: 0 auto; }
+.card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
+.card h2 { font-size: 16px; margin-bottom: 12px; color: #58a6ff; }
+.card h3 { font-size: 13px; margin: 12px 0 8px; color: #8b949e; }
+label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 3px; }
+input, select, textarea, button { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #e6edf3; font-size: 14px; }
+textarea { resize: vertical; min-height: 56px; }
+input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
+.chk { display: flex; align-items: center; font-size: 14px; margin-bottom: 8px; }
+button { background: #238636; border: none; cursor: pointer; font-weight: bold; transition: .15s; }
+button:hover { background: #2ea043; }
+button:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
+button.sec { background: #1f6feb; } button.sec:hover { background: #388bfd; }
+button.warn { background: #9e6a03; } button.warn:hover { background: #bf8700; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.stat { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; text-align: center; }
+.stat b { display: block; font-size: 18px; color: #f0b429; }
+.stat span { font-size: 11px; color: #8b949e; }
+.t { padding: 10px; border: 1px solid #30363d; border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: #0d1117; }
+.t:hover, .t.sel { border-color: #1f6feb; }
+.t b { display: block; margin-bottom: 2px; }
+.muted { color: #8b949e; font-size: 12px; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; background: #30363d; margin-right: 4px; }
+.INSCRICOES { background: #1a7f37; } .GRUPOS, .QUARTAS, .SEMI, .FINAL { background: #9e6a03; } .FINALIZADO { background: #1f4a8a; } .CANCELADO { background: #8e1519; }
+.code { font-family: monospace; font-size: 22px; letter-spacing: .2em; color: #f0b429; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 6px; text-align: left; border-bottom: 1px solid #21262d; }
+th { color: #8b949e; }
+.hidden { display: none; }
+#log { max-width: 1200px; margin: 16px auto 0; background: #010409; border: 1px solid #30363d; border-radius: 12px; padding: 12px; height: 220px; overflow-y: auto; font-family: monospace; font-size: 12px; }
+.ok { color: #3fb950; } .err { color: #f85149; } .info { color: #58a6ff; }
 </style>
 </head>
 <body>
-<header>
 <h1>🏆 Torneios de Equipe</h1>
-<input id="api" placeholder="URL da API" size="28">
-<input id="nick" placeholder="nick" size="12">
-<input id="token" placeholder="cod_token" type="password" size="14">
-<button id="salvar" class="sec">Salvar</button>
-<span id="saldo" class="muted"></span>
-</header>
-<main>
-<section>
+<p class="sub">Crie conta, crie torneios, monte equipes e entre com código</p>
+
+<div class="grid">
+
 <div class="card">
-<h2>Torneios</h2>
+<h2>1. Conta</h2>
+<label>URL da API</label>
+<input id="api" placeholder="https://...">
+<div id="logado" class="hidden">
+<div class="stats">
+<div class="stat"><b id="sNick">-</b><span>nick</span></div>
+<div class="stat"><b id="sDia">0</b><span>💎 diamantes</span></div>
+<div class="stat"><b id="sLvl">1</b><span>level</span></div>
+</div>
+<label>cod_token</label>
+<input id="sTok" readonly>
+<button class="warn" id="btnSair">Sair</button>
+<h3>Ganhar diamantes (teste)</h3>
+<div class="row">
+<input id="pDia" type="number" min="0" value="100">
+<button class="sec" id="btnDia">Adicionar</button>
+</div>
+</div>
+<div id="deslogado">
+<label>Nick</label>
+<input id="nick" maxlength="32" placeholder="Seu nick">
+<button id="btnCriar">Criar conta</button>
+<h3>Já tenho conta</h3>
+<label>cod_token</label>
+<input id="token" maxlength="64" placeholder="cod_token">
+<button class="sec" id="btnLogin">Entrar</button>
+</div>
+</div>
+
+<div class="card">
+<h2>2. Criar torneio</h2>
+<label>Nome</label>
+<input id="cNome" maxlength="60" placeholder="Nome do torneio">
+<label>Descrição</label>
+<textarea id="cDesc" maxlength="300"></textarea>
+<div class="row">
+<div><label>Data de início (Brasília)</label><input id="cData" type="date"></div>
+<div><label>Horário</label><input id="cHora" type="time"></div>
+</div>
+<div class="row">
+<div><label>Modalidade</label>
+<select id="cMod"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5" selected>5v5</option></select></div>
+<div><label>Prêmio (💎, 0 a 10000)</label><input id="cPremio" type="number" min="0" max="10000" value="0"></div>
+</div>
+<div class="chk"><input id="cPago" type="checkbox"><label style="margin:0;font-size:14px;color:#e6edf3">Torneio pago (taxa de 5% do prêmio por jogador)</label></div>
+<p class="muted" id="cTaxa" style="margin-bottom:8px"></p>
+<button id="btnTorneio">Criar torneio</button>
+<p class="muted">O prêmio é debitado de você na criação. Mínimo de 8 equipes completas, senão o torneio é cancelado e tudo é reembolsado.</p>
+</div>
+
+<div class="card">
+<h2>3. Torneios</h2>
 <div class="row">
 <select id="filtro">
+<option value="INSCRICOES">Inscrições abertas</option>
 <option value="">Todos</option>
-<option>INSCRICOES</option><option>GRUPOS</option><option>SEMI</option><option>FINAL</option><option>FINALIZADO</option><option>CANCELADO</option>
+<option>GRUPOS</option><option>QUARTAS</option><option>SEMI</option><option>FINAL</option><option>FINALIZADO</option><option>CANCELADO</option>
 </select>
-<button id="recarregar" class="sec">Atualizar</button>
+<button class="sec" id="btnLista">Atualizar</button>
 </div>
 <div id="lista"></div>
 </div>
+
 <div class="card">
-<h2>Histórico geral</h2>
-<div id="histGeral" class="muted">Carregando...</div>
+<h2>4. Participar</h2>
+<div id="semSel" class="muted">Selecione um torneio na lista.</div>
+<div id="comSel" class="hidden">
+<div id="tInfo"></div>
+<div id="areaMinha"></div>
+<div id="areaForm" class="hidden">
+<h3>Criar equipe</h3>
+<div class="row">
+<input id="eNome" maxlength="4" placeholder="Nome (2 a 4)">
+<button id="btnEquipe">Criar equipe</button>
 </div>
-</section>
-<section>
-<div id="vazio" class="card muted">Selecione um torneio.</div>
-<div id="det" class="hidden">
-<div class="card">
-<div class="row" style="justify-content:space-between"><h2 id="dNome" style="margin:0"></h2><span id="dStatus" class="tag"></span></div>
-<p id="dDesc" class="muted"></p>
-<div class="row muted" id="dInfo"></div>
-<p id="dMotivo" class="muted"></p>
+<h3>Entrar em equipe existente</h3>
+<div class="row">
+<input id="eCod" maxlength="16" placeholder="Código" style="text-transform:uppercase">
+<button class="sec" id="btnBuscar">Buscar</button>
 </div>
-<div class="tabs">
-<button data-tab="eq" class="on">Minha equipe</button>
-<button data-tab="pt">Minha partida</button>
-<button data-tab="equipes">Equipes</button>
-<button data-tab="cl">Classificação</button>
-<button data-tab="jogos">Partidas</button>
-<button data-tab="hist">Histórico</button>
+<div id="buscaInfo"></div>
 </div>
-<div id="tab-eq" class="tab card"></div>
-<div id="tab-pt" class="tab card hidden"></div>
-<div id="tab-equipes" class="tab card hidden"></div>
-<div id="tab-cl" class="tab card hidden"></div>
-<div id="tab-jogos" class="tab card hidden"></div>
-<div id="tab-hist" class="tab card hidden"></div>
+<h3>Equipes inscritas</h3>
+<div id="equipes"></div>
 </div>
-</section>
-</main>
-<div id="toast"></div>
+</div>
+
+</div>
+
+<div id="log"></div>
+
 <script>
-const $=id=>document.getElementById(id);
-const S={tid:null,t:null,tab:"eq",partida:null,timer:null,cont:null};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=d=>d?new Date(d).toLocaleString("pt-BR"):"-";
-const mmss=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
-$("api").value=localStorage.teqApi||(location.protocol.startsWith("http")?location.origin:"");
-$("nick").value=localStorage.teqNick||"";
-$("token").value=localStorage.teqToken||"";
-$("salvar").onclick=()=>{localStorage.teqApi=$("api").value.trim();localStorage.teqNick=$("nick").value.trim();localStorage.teqToken=$("token").value.trim();toast("Credenciais salvas.");if(S.tid)abrir(S.tid)};
-function base(){return $("api").value.trim().replace(/\/+$/,"")+"/torneio-equipes"}
-function auth(){return{cod_token:$("token").value.trim(),nick:$("nick").value.trim()}}
-function toast(m,err){const t=$("toast");t.textContent=m;t.className=err?"err":"";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4000)}
-async function api(path,body,silent){
-  const o=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...auth(),...body})}:{};
-  let r,j;
-  try{r=await fetch(base()+path,o);j=await r.json().catch(()=>({}))}catch(e){if(!silent)toast("Falha de conexão com a API.",1);throw e}
-  if(!r.ok){let m=j.detail;if(Array.isArray(m))m=m.map(x=>x.msg).join("; ");const e=new Error(m||("Erro "+r.status));e.status=r.status;if(!silent)toast(e.message,1);throw e}
-  if(j.mensagem&&body&&!silent)toast(j.mensagem);
-  if(j.diamantes!==undefined)$("saldo").textContent="💎 "+j.diamantes;
+const $ = id => document.getElementById(id);
+const S = { user: null, tid: null, t: null };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = d => d ? new Date(d).toLocaleString("pt-BR") : "-";
+
+function log(msg, cls = "info") {
+  const l = $("log"), d = document.createElement("div");
+  d.className = cls;
+  d.textContent = `[${new Date().toLocaleTimeString("pt-BR")}] ${msg}`;
+  l.appendChild(d);
+  l.scrollTop = l.scrollHeight;
+}
+
+function base() { return $("api").value.trim().replace(/\/+$/, ""); }
+
+async function api(path, body) {
+  const o = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  let r, j;
+  try {
+    r = await fetch(base() + path, o);
+    j = await r.json().catch(() => ({}));
+  } catch (e) {
+    log("Falha de conexão com a API.", "err");
+    throw e;
+  }
+  if (!r.ok) {
+    let m = j.detail;
+    if (Array.isArray(m)) m = m.map(x => `${(x.loc || []).slice(1).join(".")}: ${x.msg}`).join("; ");
+    const e = new Error(m || "Erro " + r.status);
+    e.status = r.status;
+    log(`${path} → ${e.message}`, "err");
+    throw e;
+  }
   return j;
 }
-async function listar(){
-  const s=$("filtro").value,q=new URLSearchParams({limite:100});if(s)q.set("status",s);
-  try{
-    const {torneios}=await api("?"+q);
-    $("lista").innerHTML=torneios.length?torneios.map(t=>`<div class="t ${t.id==S.tid?"sel":""}" data-id="${t.id}"><b>${esc(t.nome)}</b><span class="tag ${t.status}">${t.status}</span> <span class="muted">${t.modalidade}v${t.modalidade} · 💎${t.premio} · ${t.taxa?"taxa "+t.taxa:"grátis"}</span><div class="muted">${fmt(t.inicio)} · ${t.equipes} equipes · ${t.jogadores} jogadores</div></div>`).join(""):'<p class="muted">Nenhum torneio.</p>';
-    document.querySelectorAll(".t").forEach(e=>e.onclick=()=>abrir(+e.dataset.id));
-  }catch(e){$("lista").innerHTML='<p class="muted">Não foi possível carregar.</p>'}
+
+function auth() { return { cod_token: S.user.cod_token, nick: S.user.nick }; }
+
+function salvarSessao() {
+  localStorage.tqApi = $("api").value.trim();
+  if (S.user) { localStorage.tqNick = S.user.nick; localStorage.tqToken = S.user.cod_token; }
+  else { delete localStorage.tqNick; delete localStorage.tqToken; }
 }
-async function histGeral(){
-  try{
-    const {historico}=await api("/historico?limite=10");
-    $("histGeral").innerHTML=historico.length?historico.map(h=>`<div style="margin-bottom:8px"><b>${esc(h.nome)}</b> <span class="tag ${h.status}">${h.status}</span><div class="muted">${h.status==="FINALIZADO"?`🥇 ${esc(h.campeao)} ${h.placar_campeao}×${h.placar_vice} ${esc(h.vice)} · 💎${h.premio}`:esc(h.motivo_cancelamento)} · ${fmt(h.finalizado_em)}</div></div>`).join(""):"Nenhum torneio encerrado.";
-  }catch(e){$("histGeral").textContent="Indisponível."}
-}
-async function abrir(id){
-  S.tid=id;$("vazio").classList.add("hidden");$("det").classList.remove("hidden");
-  document.querySelectorAll(".t").forEach(e=>e.classList.toggle("sel",+e.dataset.id===id));
-  try{
-    const d=await api("/"+id);
-    if(S.tid!==id)return;
-    S.t=d.torneio;S.equipes=d.equipes;
-    const t=d.torneio;
-    $("dNome").textContent=t.nome;$("dStatus").textContent=t.status;$("dStatus").className="tag "+t.status;
-    $("dDesc").textContent=t.descricao||"";
-    $("dInfo").innerHTML=`<span>📅 ${fmt(t.inicio)}</span><span>👥 ${t.modalidade}v${t.modalidade}</span><span>💎 Prêmio ${t.premio}</span><span>🎟️ ${t.taxa?"Taxa "+t.taxa+" 💎":"Gratuito"}</span><span>Equipes: ${d.equipes.length}</span>`;
-    $("dMotivo").textContent=t.motivo_cancelamento?"Motivo: "+t.motivo_cancelamento:"";
-    renderTab();
-  }catch(e){if(S.tid===id)$("dNome").textContent="Torneio indisponível"}
-}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+S.tab));renderTab()});
-function renderTab(){({eq:tabEquipe,pt:tabPartida,equipes:tabEquipes,cl:tabClass,jogos:tabJogos,hist:tabHist})[S.tab]()}
-async function tabEquipe(){
-  const el=$("tab-eq"),t=S.t;el.innerHTML='<p class="muted">Carregando...</p>';
-  if(!auth().nick||!auth().cod_token){el.innerHTML='<p class="muted">Informe nick e cod_token no topo.</p>';return}
-  try{
-    const d=await api("/equipe/minha",{torneio_id:t.id},true);
-    el.innerHTML=`<h2>Minha equipe</h2><div class="big">${esc(d.equipe.nome)}</div><p>Código de convite: <span class="code">${esc(d.equipe.codigo)}</span> <button class="sec" id="cp">Copiar</button></p><p class="muted">${d.membros.length}/${t.modalidade} membros</p><table><tr><th>#</th><th>Nick</th></tr>${d.membros.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.nick)}</td></tr>`).join("")}</table>`;
-    $("cp").onclick=()=>{navigator.clipboard.writeText(d.equipe.codigo);toast("Código copiado.")};
-  }catch(e){
-    if(e.status===401){el.innerHTML='<p class="muted">cod_token ou nick inválidos.</p>';return}
-    if(e.status!==404){el.innerHTML=`<p class="muted">${esc(e.message)}</p>`;return}
-    const aberto=t.status==="INSCRICOES"&&new Date(t.inicio)>new Date();
-    if(!aberto){el.innerHTML='<p class="muted">Você não participa deste torneio e as inscrições estão encerradas.</p>';return}
-    el.innerHTML=`<h2>Participar</h2><p class="muted">${t.taxa?`Taxa de inscrição: ${t.taxa} 💎 por jogador.`:"Inscrição gratuita."}</p><div class="grid2"><div><h2>Criar equipe</h2><div class="row"><input id="ceNome" placeholder="Nome (2 a 4)" maxlength="4"><button id="ceBtn">Criar</button></div></div><div><h2>Entrar com código</h2><div class="row"><input id="enCod" placeholder="Código" maxlength="16" style="text-transform:uppercase"><button class="sec" id="enBusca">Buscar</button></div><div id="enInfo"></div></div></div>`;
-    $("ceBtn").onclick=async()=>{try{const r=await api("/equipe/criar",{torneio_id:t.id,nome:$("ceNome").value});toast(`Equipe ${r.nome} criada. Código ${r.codigo}`);abrir(t.id);listar()}catch(e){}};
-    $("enBusca").onclick=async()=>{const c=$("enCod").value.trim();if(!c)return;try{const r=await api(`/equipe/buscar?torneio_id=${t.id}&codigo=${encodeURIComponent(c)}`);$("enInfo").innerHTML=`<p><b>${esc(r.nome)}</b> · ${r.vagas} vaga(s) · ${r.taxa?r.taxa+" 💎":"grátis"}</p>${r.vagas>0?'<button class="ok" id="enBtn">Entrar na equipe</button>':'<p class="muted">Equipe completa.</p>'}`;const b=$("enBtn");if(b)b.onclick=async()=>{try{await api("/equipe/entrar",{torneio_id:t.id,codigo:c});abrir(t.id);listar()}catch(e){}}}catch(e){$("enInfo").innerHTML=""}};
+
+function pintarUsuario() {
+  const u = S.user;
+  $("logado").classList.toggle("hidden", !u);
+  $("deslogado").classList.toggle("hidden", !!u);
+  if (u) {
+    $("sNick").textContent = u.nick;
+    $("sDia").textContent = u.diamantes ?? 0;
+    $("sLvl").textContent = u.level ?? 1;
+    $("sTok").value = u.cod_token;
   }
 }
-function pararPartida(){clearInterval(S.timer);clearInterval(S.cont);S.timer=S.cont=null}
-async function tabPartida(){
-  pararPartida();
-  const el=$("tab-pt");
-  if(!auth().nick||!auth().cod_token){el.innerHTML='<p class="muted">Informe nick e cod_token no topo.</p>';return}
-  el.innerHTML='<p class="muted">Procurando partida...</p>';
-  await atualizarPartida();
-  S.timer=setInterval(()=>{if(S.tab==="pt")atualizarPartida();else pararPartida()},3000);
+
+async function entrar(token, nick) {
+  const u = await api("/usuarios/login", { cod_token: token, nick });
+  S.user = u;
+  salvarSessao();
+  pintarUsuario();
+  log(`Logado como ${u.nick} (💎 ${u.diamantes})`, "ok");
+  if (S.tid) abrir(S.tid);
 }
-async function atualizarPartida(){
-  const el=$("tab-pt");
-  try{
-    const {partida}=await api("/minha-partida",{torneio_id:S.tid},true);
-    if(!partida){el.innerHTML=`<h2>Minha partida</h2><p class="muted">Nenhuma partida ativa para você agora. A página verifica automaticamente a cada 3s.</p>`;return}
-    const d=await api("/partida/"+partida.id,null,true);
-    const p=d.partida,me=$("nick").value.trim().toLowerCase();
-    const eu=d.jogadores.find(j=>j.nick.toLowerCase()===me);
-    const lado=id=>d.jogadores.filter(j=>j.equipe_id===id).map(j=>`<div>${j.ready?"✅":"⏳"} ${esc(j.nick)}</div>`).join("");
-    let rest=p.status==="PREPARACAO"?p.prep_restante:p.partida_restante;
-    let acoes="";
-    if(p.status==="PREPARACAO")acoes=`<button class="${eu&&eu.ready?"bad":"ok"}" id="rdy">${eu&&eu.ready?"Cancelar READY":"READY"}</button>`;
-    if(p.status==="EM_ANDAMENTO")acoes=`<p class="muted">Informe a equipe vencedora:</p><div class="row"><button class="ok" data-v="${p.equipe_a}">${esc(p.nome_a)} venceu</button><button class="ok" data-v="${p.equipe_b}">${esc(p.nome_b)} venceu</button></div>`;
-    el.innerHTML=`<h2>${esc(p.fase)} · ${esc(p.rotulo)}</h2><span class="tag ${p.status}">${p.status}</span> <span class="muted">${p.status==="PREPARACAO"?"Preparação termina em":"Tempo limite em"} <b id="cnt">${mmss(rest)}</b></span><div class="vs"><div><div class="n">${esc(p.nome_a)}</div>${lado(p.equipe_a)}</div><div class="big">VS</div><div><div class="n">${esc(p.nome_b)}</div>${lado(p.equipe_b)}</div></div>${acoes}`;
-    clearInterval(S.cont);S.cont=setInterval(()=>{rest=Math.max(0,rest-1);const c=$("cnt");if(c)c.textContent=mmss(rest)},1000);
-    const r=$("rdy");if(r)r.onclick=async()=>{try{await api("/partida/ready",{partida_id:p.id,ready:!(eu&&eu.ready)});atualizarPartida()}catch(e){}};
-    el.querySelectorAll("[data-v]").forEach(b=>b.onclick=async()=>{if(!confirm("Confirmar vencedor?"))return;try{await api("/partida/resultado",{partida_id:p.id,equipe_vencedora_id:+b.dataset.v});atualizarPartida()}catch(e){}});
-  }catch(e){el.innerHTML=`<p class="muted">${esc(e.message)}</p>`}
+
+async function atualizarUsuario() {
+  if (!S.user) return;
+  try {
+    const u = await api("/usuarios/login", auth());
+    S.user = u;
+    pintarUsuario();
+  } catch (e) {}
 }
-function tabEquipes(){
-  const el=$("tab-equipes"),eq=S.equipes||[];
-  el.innerHTML=`<h2>Equipes inscritas</h2>${eq.length?`<table><tr><th>Equipe</th><th>Membros</th><th>Vagas</th></tr>${eq.map(e=>`<tr><td><b>${esc(e.nome)}</b></td><td>${e.membros.map(esc).join(", ")||"-"}</td><td>${e.vagas?e.vagas:"Completa"}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhuma equipe.</p>'}`;
+
+$("btnCriar").onclick = async () => {
+  const nick = $("nick").value.trim();
+  if (!nick) return log("Informe um nick.", "err");
+  try {
+    const u = await api("/usuarios/criar", { nick });
+    log(`Conta criada: ${u.nick} · guarde seu cod_token: ${u.cod_token}`, "ok");
+    await entrar(u.cod_token, u.nick);
+  } catch (e) {}
+};
+
+$("btnLogin").onclick = async () => {
+  const nick = $("nick").value.trim(), token = $("token").value.trim();
+  if (!nick || !token) return log("Informe nick e cod_token.", "err");
+  try { await entrar(token, nick); } catch (e) {}
+};
+
+$("btnSair").onclick = () => {
+  S.user = null;
+  salvarSessao();
+  pintarUsuario();
+  if (S.tid) abrir(S.tid);
+  log("Sessão encerrada.", "info");
+};
+
+$("btnDia").onclick = async () => {
+  const d = parseInt($("pDia").value, 10);
+  if (!(d > 0)) return log("Informe uma quantidade válida.", "err");
+  try {
+    const u = await api("/usuarios/progresso", { ...auth(), diamantes: d });
+    S.user = u;
+    pintarUsuario();
+    log(`+${d} 💎 adicionados. Saldo: ${u.diamantes}`, "ok");
+  } catch (e) {}
+};
+
+function padrao() {
+  const d = new Date(Date.now() - 3 * 3600 * 1000 + 10 * 60 * 1000);
+  $("cData").value = d.toISOString().slice(0, 10);
+  $("cHora").value = d.toISOString().slice(11, 16);
 }
-async function tabClass(){
-  const el=$("tab-cl");el.innerHTML='<p class="muted">Carregando...</p>';
-  try{
-    const {grupos}=await api(`/${S.tid}/classificacao`);
-    const ks=Object.keys(grupos);
-    el.innerHTML=ks.length?`<div class="grid2">${ks.map(g=>`<div><h2>Grupo ${g}</h2><table><tr><th>#</th><th>Equipe</th><th>J</th><th>V</th><th>D</th><th>S</th><th>P</th></tr>${grupos[g].map(r=>`<tr><td>${r.posicao??"-"}</td><td>${esc(r.equipe)}</td><td>${r.jogos}</td><td>${r.vitorias}</td><td>${r.derrotas}</td><td>${r.saldo}</td><td><b>${r.pontos}</b></td></tr>`).join("")}</table></div>`).join("")}</div>`:'<p class="muted">Grupos ainda não sorteados.</p>';
-  }catch(e){el.innerHTML=""}
+
+function taxa() {
+  const p = parseInt($("cPremio").value, 10) || 0;
+  $("cTaxa").textContent = $("cPago").checked ? `Taxa por jogador: ${Math.floor((p * 5 + 99) / 100)} 💎` : "Inscrição gratuita.";
 }
-async function tabJogos(){
-  const el=$("tab-jogos");el.innerHTML='<p class="muted">Carregando...</p>';
-  try{
-    const {partidas}=await api(`/${S.tid}/partidas`);
-    if(!partidas.length){el.innerHTML='<p class="muted">Nenhuma partida ainda.</p>';return}
-    const fases=["GRUPOS","SEMI","FINAL"];
-    el.innerHTML=fases.map(f=>{const ps=partidas.filter(p=>p.fase===f);if(!ps.length)return"";return`<h2>${f}</h2><table><tr><th>Jogo</th><th>Confronto</th><th>Placar</th><th>Status</th></tr>${ps.map(p=>{const w=x=>p.vencedor_id===x?"<b>🏅 ":"<span>";const we=x=>p.vencedor_id===x?"</b>":"</span>";return`<tr><td>${esc(p.rotulo)}</td><td>${w(p.equipe_a)}${esc(p.nome_a)}${we(p.equipe_a)} × ${w(p.equipe_b)}${esc(p.nome_b)}${we(p.equipe_b)}</td><td>${p.placar_a??"-"} : ${p.placar_b??"-"}${p.wo?" (W.O.)":""}</td><td><span class="tag ${p.status}">${p.status}</span></td></tr>`}).join("")}</table><br>`}).join("");
-  }catch(e){el.innerHTML=""}
+$("cPremio").oninput = taxa;
+$("cPago").onchange = taxa;
+
+$("btnTorneio").onclick = async () => {
+  if (!S.user) return log("Entre com sua conta primeiro.", "err");
+  const b = {
+    ...auth(),
+    nome: $("cNome").value.trim(),
+    descricao: $("cDesc").value.trim(),
+    data: $("cData").value,
+    horario: $("cHora").value,
+    premio: parseInt($("cPremio").value, 10) || 0,
+    pago: $("cPago").checked,
+    modalidade: parseInt($("cMod").value, 10)
+  };
+  if (!b.nome || !b.data || !b.horario) return log("Preencha nome, data e horário.", "err");
+  try {
+    const r = await api("/torneio-equipes/criar", b);
+    log(`${r.mensagem} ID ${r.torneio_id} · taxa ${r.taxa_inscricao} 💎 · saldo ${r.diamantes} 💎`, "ok");
+    S.user.diamantes = r.diamantes;
+    pintarUsuario();
+    $("filtro").value = "INSCRICOES";
+    await listar();
+    abrir(r.torneio_id);
+  } catch (e) {}
+};
+
+async function listar() {
+  const s = $("filtro").value, q = new URLSearchParams({ limite: 50 });
+  if (s) q.set("status", s);
+  try {
+    const { torneios } = await api("/torneio-equipes?" + q);
+    $("lista").innerHTML = torneios.length ? torneios.map(t => `
+      <div class="t ${t.id === S.tid ? "sel" : ""}" data-id="${t.id}">
+        <b>#${t.id} ${esc(t.nome)}</b>
+        <span class="tag ${t.status}">${t.status}</span>
+        <span class="muted">${t.modalidade}v${t.modalidade} · 💎${t.premio} · ${t.taxa ? "taxa " + t.taxa : "grátis"}</span>
+        <div class="muted">${fmt(t.inicio)} · ${t.equipes} equipes · ${t.jogadores} jogadores</div>
+      </div>`).join("") : '<p class="muted">Nenhum torneio.</p>';
+    document.querySelectorAll(".t").forEach(e => e.onclick = () => abrir(+e.dataset.id));
+  } catch (e) {
+    $("lista").innerHTML = '<p class="muted">Não foi possível carregar.</p>';
+  }
 }
-async function tabHist(){
-  const el=$("tab-hist");el.innerHTML='<p class="muted">Carregando...</p>';
-  try{
-    const d=await api(`/${S.tid}/historico`),t=d.torneio;
-    el.innerHTML=`<h2>Resultado</h2>${t.status==="FINALIZADO"?`<p class="big">🥇 ${esc(t.campeao)}</p><p>${t.placar_campeao} × ${t.placar_vice} contra ${esc(t.vice)} · finalizado em ${fmt(t.finalizado_em)}</p>`:t.status==="CANCELADO"?`<p>Cancelado: ${esc(t.motivo_cancelamento)}</p>`:'<p class="muted">Torneio em andamento.</p>'}
-<h2>Partidas</h2>${d.partidas.length?`<table><tr><th>Jogo</th><th>Fase</th><th>Placar</th><th>Início</th><th>Fim</th></tr>${d.partidas.map(p=>`<tr><td>${esc(p.rotulo)}</td><td>${p.fase}</td><td>${p.placar_a??"-"} : ${p.placar_b??"-"}${p.wo?" (W.O.)":""}</td><td>${fmt(p.partida_inicio)}</td><td>${fmt(p.partida_fim)}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhuma.</p>'}
-<h2 style="margin-top:14px">Sorteios</h2>${d.sorteios.length?d.sorteios.map(s=>`<div style="margin-bottom:6px"><b>${esc(s.contexto)}</b> <span class="muted">${fmt(s.criado_em)}</span><pre>${esc(s.detalhe)}</pre></div>`).join(""):'<p class="muted">Nenhum.</p>'}
-<h2 style="margin-top:14px">Movimentações</h2>${d.financeiro.length?`<table><tr><th>Usuário</th><th>Tipo</th><th>Valor</th><th>Data</th></tr>${d.financeiro.map(f=>`<tr><td>${f.usuario_id}</td><td>${esc(f.tipo)}</td><td>💎 ${f.valor}</td><td>${fmt(f.criado_em)}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhuma.</p>'}`;
-  }catch(e){el.innerHTML=""}
+$("filtro").onchange = listar;
+$("btnLista").onclick = listar;
+
+async function abrir(id) {
+  S.tid = id;
+  document.querySelectorAll(".t").forEach(e => e.classList.toggle("sel", +e.dataset.id === id));
+  $("semSel").classList.add("hidden");
+  $("comSel").classList.remove("hidden");
+  $("buscaInfo").innerHTML = "";
+  try {
+    const d = await api("/torneio-equipes/" + id);
+    if (S.tid !== id) return;
+    S.t = d.torneio;
+    const t = d.torneio;
+    $("tInfo").innerHTML = `<b>#${t.id} ${esc(t.nome)}</b> <span class="tag ${t.status}">${t.status}</span>
+      <p class="muted">${esc(t.descricao)}</p>
+      <p class="muted">📅 ${fmt(t.inicio)} · ${t.modalidade}v${t.modalidade} · 💎 prêmio ${t.premio} · ${t.taxa ? "taxa " + t.taxa + " 💎" : "gratuito"}</p>
+      ${t.motivo_cancelamento ? `<p class="muted">Motivo: ${esc(t.motivo_cancelamento)}</p>` : ""}`;
+    $("equipes").innerHTML = d.equipes.length ? `<table><tr><th>Equipe</th><th>Membros</th><th>Vagas</th></tr>${d.equipes.map(e =>
+      `<tr><td><b>${esc(e.nome)}</b></td><td>${e.membros.map(esc).join(", ") || "-"}</td><td>${e.vagas || "Completa"}</td></tr>`).join("")}</table>`
+      : '<p class="muted">Nenhuma equipe ainda.</p>';
+    await minhaEquipe(t);
+  } catch (e) {
+    if (S.tid === id) $("tInfo").innerHTML = '<p class="muted">Torneio indisponível.</p>';
+  }
 }
-$("filtro").onchange=listar;
-$("recarregar").onclick=()=>{listar();histGeral();if(S.tid)abrir(S.tid)};
-listar();histGeral();
-setInterval(()=>{const f=document.activeElement;if(f&&/^(INPUT|SELECT)$/.test(f.tagName))return;listar();if(S.tid&&S.tab!=="pt")abrir(S.tid)},15000);
+
+async function minhaEquipe(t) {
+  const aberto = t.status === "INSCRICOES" && new Date(t.inicio) > new Date();
+  $("areaMinha").innerHTML = "";
+  $("areaForm").classList.add("hidden");
+  if (!S.user) {
+    $("areaMinha").innerHTML = '<p class="muted">Entre com sua conta para participar.</p>';
+    return;
+  }
+  try {
+    const d = await api("/torneio-equipes/equipe/minha", { ...auth(), torneio_id: t.id });
+    $("areaMinha").innerHTML = `<h3>Minha equipe</h3>
+      <div><b>${esc(d.equipe.nome)}</b> · código de convite</div>
+      <div class="code">${esc(d.equipe.codigo)}</div>
+      <p class="muted">${d.membros.length}/${t.modalidade} membros: ${d.membros.map(m => esc(m.nick)).join(", ")}</p>`;
+  } catch (e) {
+    if (e.status !== 404) return;
+    if (aberto) $("areaForm").classList.remove("hidden");
+    else $("areaMinha").innerHTML = '<p class="muted">Você não participa e as inscrições estão encerradas.</p>';
+  }
+}
+
+$("btnEquipe").onclick = async () => {
+  if (!S.user || !S.tid) return;
+  try {
+    const r = await api("/torneio-equipes/equipe/criar", { ...auth(), torneio_id: S.tid, nome: $("eNome").value.trim() });
+    log(`${r.mensagem} Equipe ${r.nome} · código ${r.codigo} · saldo ${r.diamantes} 💎`, "ok");
+    S.user.diamantes = r.diamantes;
+    pintarUsuario();
+    $("eNome").value = "";
+    await abrir(S.tid);
+    listar();
+  } catch (e) {}
+};
+
+$("btnBuscar").onclick = async () => {
+  const c = $("eCod").value.trim();
+  if (!c || !S.tid) return;
+  try {
+    const r = await api(`/torneio-equipes/equipe/buscar?torneio_id=${S.tid}&codigo=${encodeURIComponent(c)}`);
+    $("buscaInfo").innerHTML = `<p><b>${esc(r.nome)}</b> · ${r.vagas} vaga(s) · ${r.taxa ? r.taxa + " 💎" : "grátis"}</p>` +
+      (r.vagas > 0 ? '<button id="btnEntrar">Entrar na equipe</button>' : '<p class="muted">Equipe completa.</p>');
+    const b = $("btnEntrar");
+    if (b) b.onclick = async () => {
+      if (!S.user) return log("Entre com sua conta primeiro.", "err");
+      try {
+        const x = await api("/torneio-equipes/equipe/entrar", { ...auth(), torneio_id: S.tid, codigo: c });
+        log(`${x.mensagem} Equipe ${x.nome} · saldo ${x.diamantes} 💎`, "ok");
+        S.user.diamantes = x.diamantes;
+        pintarUsuario();
+        $("eCod").value = "";
+        await abrir(S.tid);
+        listar();
+      } catch (e) {}
+    };
+  } catch (e) {
+    $("buscaInfo").innerHTML = "";
+  }
+};
+
+(async () => {
+  $("api").value = localStorage.tqApi || (location.protocol.startsWith("http") ? location.origin : "");
+  $("api").onchange = () => { localStorage.tqApi = $("api").value.trim(); listar(); };
+  padrao();
+  taxa();
+  if (localStorage.tqNick && localStorage.tqToken) {
+    try { await entrar(localStorage.tqToken, localStorage.tqNick); } catch (e) { salvarSessao(); }
+  }
+  listar();
+})();
 </script>
 </body>
 </html>
