@@ -125,6 +125,7 @@ th { color: #8b949e; }
 <input id="eNome" maxlength="4" placeholder="Nome (2 a 4)">
 <button id="btnEquipe">Criar equipe</button>
 </div>
+<button class="sec" id="btnBot">Adicionar equipeBot</button>
 <h3>Entrar em equipe existente</h3>
 <div class="row">
 <input id="eCod" maxlength="16" placeholder="Código" style="text-transform:uppercase">
@@ -361,6 +362,23 @@ $("btnEquipe").onclick = async () => {
     S.user.diamantes = r.diamantes;
     pintarUsuario();
     $("eNome").value = "";
+    await abrir(S.tid);
+    listar();
+  } catch (e) {}
+};
+
+const rnd = (a, n) => Array.from({ length: n }, () => a[Math.floor(Math.random() * a.length)]).join("");
+
+$("btnBot").onclick = async () => {
+  if (!S.tid || !S.t) return;
+  const nome = rnd("ABCDEFGHJKLMNPQRSTUVWXYZ", 2 + Math.floor(Math.random() * 3));
+  const nick = "Bot" + rnd("abcdefghijklmnopqrstuvwxyz0123456789", 6);
+  try {
+    const u = await api("/usuarios/criar", { nick });
+    const bot = { cod_token: u.cod_token, nick: u.nick };
+    if (S.t.taxa > 0) await api("/usuarios/progresso", { ...bot, diamantes: S.t.taxa });
+    const r = await api("/torneio-equipes/equipe/criar", { ...bot, torneio_id: S.tid, nome });
+    log(`Bot ${nick} criou a equipe ${r.nome} · código ${r.codigo}`, "ok");
     await abrir(S.tid);
     listar();
   } catch (e) {}
