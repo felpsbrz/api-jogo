@@ -17,6 +17,7 @@ import users
 FUSO = timezone(timedelta(hours=-3))
 ALFA = string.ascii_uppercase + string.digits
 MIN_EQUIPES = 8
+MAX_EQUIPES = 16
 PREP_MIN = 2
 PARTIDA_MIN = 5
 PERCENTUAL_TAXA = 5
@@ -389,7 +390,7 @@ async def _atualizar_posicoes(conn, tid, grupo, final):
 
 async def _montar_grupos(conn, tid, equipes):
     random.shuffle(equipes)
-    grupos = {"A": equipes[:4], "B": equipes[4:]}
+    grupos = {string.ascii_uppercase[i]: equipes[i * 4:(i + 1) * 4] for i in range(len(equipes) // 4)}
     await _log(conn, tid, "SORTEIO_GRUPOS", json.dumps(grupos))
     for g, eq in grupos.items():
         for e in eq:
@@ -405,14 +406,30 @@ async def _posicao(conn, tid, grupo, n):
     return r["equipe_id"]
 
 
+async def _fim_grupos(conn, tid):
+    rows = await _q(conn, "SELECT DISTINCT grupo FROM teq_grupos WHERE torneio_id = %s ORDER BY grupo", (tid,))
+    nomes = [r["grupo"] for r in rows]
+    pos = {}
+    for g in nomes:
+        await _atualizar_posicoes(conn, tid, g, True)
+        pos[g] = (await _posicao(conn, tid, g, 1), await _posicao(conn, tid, g, 2))
+    if len(nomes) == 2:
+        (a1, a2), (b1, b2) = pos["A"], pos["B"]
+        await _x(conn, "UPDATE teq_torneios SET status = 'SEMI' WHERE id = %s", (tid,))
+        await _nova_partida(conn, tid, "SEMI", "SF1", a1, b2, 1)
+        await _nova_partida(conn, tid, "SEMI", "SF2", b1, a2, 1)
+        return
+    await _x(conn, "UPDATE teq_torneios SET status = 'QUARTAS' WHERE id = %s", (tid,))
+    for i, g in enumerate(nomes, 1):
+        await _nova_partida(conn, tid, "QUARTAS", f"QF{i}", pos[g][0], pos[g][1], 1)
+
+
 async def _criar_semis(conn, tid):
-    await _atualizar_posicoes(conn, tid, "A", True)
-    await _atualizar_posicoes(conn, tid, "B", True)
-    a1, a2 = await _posicao(conn, tid, "A", 1), await _posicao(conn, tid, "A", 2)
-    b1, b2 = await _posicao(conn, tid, "B", 1), await _posicao(conn, tid, "B", 2)
+    rows = await _q(conn, "SELECT rotulo, vencedor_id FROM teq_partidas WHERE torneio_id = %s AND fase = 'QUARTAS'", (tid,))
+    v = {r["rotulo"]: r["vencedor_id"] for r in rows}
     await _x(conn, "UPDATE teq_torneios SET status = 'SEMI' WHERE id = %s", (tid,))
-    await _nova_partida(conn, tid, "SEMI", "SF1", a1, b2, 1)
-    await _nova_partida(conn, tid, "SEMI", "SF2", b1, a2, 1)
+    await _nova_partida(conn, tid, "SEMI", "SF1", v["QF1"], v["QF2"], 1)
+    await _nova_partida(conn, tid, "SEMI", "SF2", v["QF3"], v["QF4"], 1)
 
 
 async def _criar_final(conn, tid):
@@ -457,6 +474,8 @@ async def _avancar(conn, tid):
     )
     if r["pend"] == 0:
         if t["status"] == "GRUPOS":
+            await _fim_grupos(conn, tid)
+        elif t["status"] == "QUARTAS":
             await _criar_semis(conn, tid)
         elif t["status"] == "SEMI":
             await _criar_final(conn, tid)
@@ -531,7 +550,7 @@ async def _iniciar_torneio(conn, tid):
     if len(completas) < MIN_EQUIPES:
         await _cancelar(conn, t, f"Menos de {MIN_EQUIPES} equipes inscritas.")
         return
-    escolhidas = completas[:MIN_EQUIPES]
+    escolhidas = completas[:MAX_EQUIPES if len(completas) >= MAX_EQUIPES else MIN_EQUIPES]
     await _reembolsar_inscricoes(conn, tid, escolhidas)
     await _x(conn, "UPDATE teq_torneios SET status = 'GRUPOS' WHERE id = %s", (tid,))
     await _montar_grupos(conn, tid, escolhidas)
